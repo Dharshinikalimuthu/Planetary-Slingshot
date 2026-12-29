@@ -402,7 +402,16 @@ function draw(time) {
 
   // Draw planets & gravity wells
   for (const p of currentLevel.planets) {
-    // Gravity well ring
+    // Transparent circular gravity field
+    const fieldGrad = ctx.createRadialGradient(p.x, p.y, p.radius, p.x, p.y, p.gravityRadius);
+    fieldGrad.addColorStop(0, p.glowColor);
+    fieldGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = fieldGrad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.gravityRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle outer gravity boundary ring
     ctx.strokeStyle = p.glowColor;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 5]);
