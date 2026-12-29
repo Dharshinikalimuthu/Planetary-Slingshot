@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planetary Slingshot</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-item">Level: <span id="hud-level">1</span>/2</div>
+      <div class="hud-item">Beacons: <span id="hud-beacons">0/1</span></div>
+      <div class="hud-item">Score: <span id="hud-score">0</span></div>
+      <div class="hud-item">Time: <span id="hud-timer">45.0</span>s</div>
+      <div class="hud-item">Fuel: <span id="hud-fuel">100</span>%</div>
+      <button id="btn-reset" class="hud-btn" title="Reset Level (R)">Reset</button>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="screen-title" class="overlay">
+      <h1>PLANETARY SLINGSHOT</h1>
+      <p class="subtitle">Use planetary gravity to reach the orbital beacons.</p>
+      <div class="instructions">
+        <p><strong>Aim &amp; Launch:</strong> Click &amp; drag on the canvas to aim, release to launch.</p>
+        <p><strong>Thrusters (Optional):</strong> Use <code>WASD</code> or <code>Arrow Keys</code> for small mid-flight adjustments.</p>
+        <p><strong>Goal:</strong> Reach all glowing beacons before the timer runs out. Avoid planets, asteroids, and hazards!</p>
+      </div>
+      <button id="btn-start" class="primary-btn">Start Game</button>
+    </div>
+
+    <!-- Level Complete Screen -->
+    <div id="screen-level-complete" class="overlay hidden">
+      <h2>LEVEL COMPLETE!</h2>
+      <p id="level-complete-stats"></p>
+      <button id="btn-next-level" class="primary-btn">Next Level</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="screen-gameover" class="overlay hidden">
+      <h2 id="gameover-title">MISSION FAILED</h2>
+      <p id="gameover-reason"></p>
+      <button id="btn-retry" class="primary-btn">Retry Level</button>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="screen-victory" class="overlay hidden">
+      <h2>MISSION ACCOMPLISHED!</h2>
+      <p id="victory-stats"></p>
+      <button id="btn-play-again" class="primary-btn">Play Again</button>
+    </div>
+  </div>
+
+  <script src="physics.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
