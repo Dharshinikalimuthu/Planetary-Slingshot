@@ -1,5 +1,50 @@
 // Main game controller for Planetary Slingshot
 
+// Web Audio API synthesized arcade sound effects (no external audio files required)
+const SoundFX = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+  playTone(freqStart, freqEnd, duration, type = "sine", volume = 0.15) {
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), this.ctx.currentTime + duration);
+    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + duration);
+  },
+  launch() {
+    this.playTone(180, 520, 0.22, "triangle", 0.18);
+  },
+  slingshot() {
+    this.playTone(300, 620, 0.18, "sine", 0.1);
+  },
+  beacon() {
+    this.playTone(520, 1040, 0.2, "sine", 0.16);
+  },
+  fail() {
+    this.playTone(220, 55, 0.35, "sawtooth", 0.18);
+  },
+  victory() {
+    this.playTone(440, 880, 0.15, "triangle", 0.15);
+    setTimeout(() => this.playTone(660, 1320, 0.25, "triangle", 0.15), 140);
+  }
+};
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -135,6 +180,7 @@ window.addEventListener("pointerup", () => {
     ship.vy = vy;
     ship.launched = true;
     launchAttempts++;
+    SoundFX.launch();
     updateHUD();
   }
 });
@@ -202,12 +248,14 @@ function updateHUD() {
 }
 
 function triggerGameOver(reason) {
+  SoundFX.fail();
   gameState = STATE.GAME_OVER;
   gameoverReason.textContent = reason;
   showScreen(screenGameOver);
 }
 
 function triggerLevelComplete() {
+  SoundFX.victory();
   const timeBonus = Math.round(timeRemaining * 10);
   levelScore += timeBonus;
   totalScore += levelScore;
@@ -350,6 +398,7 @@ function update(dt) {
     if (dist < p.radius + 35 && !ship.slingshotBonusAwarded.has(i)) {
       ship.slingshotBonusAwarded.add(i);
       levelScore += 100;
+      SoundFX.slingshot();
     }
   }
 
@@ -388,6 +437,7 @@ function update(dt) {
     if (!b.collected && Physics.circlesCollide(ship, b)) {
       b.collected = true;
       levelScore += 500;
+      SoundFX.beacon();
 
       // Spawn glowing activation shockwave & burst particles
       beaconEffects.push({ x: b.x, y: b.y, radius: b.radius, maxRadius: 70, life: 0.5, maxLife: 0.5 });
