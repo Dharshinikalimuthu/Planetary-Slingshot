@@ -583,12 +583,57 @@ function draw(time) {
     }
 
     // Slingshot pull line
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.6)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(ship.x, ship.y);
     ctx.lineTo(ship.x - dx * 0.5, ship.y - dy * 0.5);
     ctx.stroke();
+
+    // Aiming direction indicator (arrow pointing in launch direction)
+    const launchAngle = Math.atan2(vy, vx);
+    const powerRatio = Math.min(1, speed / maxSpeed);
+    const arrowLen = 28 + powerRatio * 36;
+    const tipX = ship.x + Math.cos(launchAngle) * arrowLen;
+    const tipY = ship.y + Math.sin(launchAngle) * arrowLen;
+
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ship.x, ship.y);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    // Arrowhead
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - Math.cos(launchAngle - 0.45) * 9, tipY - Math.sin(launchAngle - 0.45) * 9);
+    ctx.lineTo(tipX - Math.cos(launchAngle + 0.45) * 9, tipY - Math.sin(launchAngle + 0.45) * 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // Launch power meter near spacecraft
+    const meterW = 64;
+    const meterH = 7;
+    const meterX = ship.x - meterW / 2;
+    const meterY = ship.y + 22;
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(meterX, meterY, meterW, meterH);
+
+    const meterColor =
+      powerRatio > 0.8 ? "#ef4444" : powerRatio > 0.45 ? "#f59e0b" : "#22c55e";
+    ctx.fillStyle = meterColor;
+    ctx.fillRect(meterX, meterY, meterW * powerRatio, meterH);
+
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(meterX, meterY, meterW, meterH);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.fillText(`PWR ${Math.round(powerRatio * 100)}%`, meterX, meterY + 19);
 
     // Predicted path
     const points = Physics.predictTrajectory(
