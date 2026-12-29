@@ -700,6 +700,34 @@ function draw(time) {
   ctx.fill();
 
   ctx.restore();
+
+  // Level 1 Tutorial Instructions
+  if (currentLevel.id === 1 && gameState === STATE.PLAYING) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = 1;
+    const boxX = 18;
+    const boxY = 66;
+    const boxW = 350;
+    const boxH = 108;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 12px 'Segoe UI', sans-serif";
+    ctx.fillText("LEVEL 1 TUTORIAL", boxX + 12, boxY + 20);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "12px 'Segoe UI', sans-serif";
+    ctx.fillText("1. Click & drag to aim launch direction.", boxX + 12, boxY + 40);
+    ctx.fillText("2. Pull further back to increase launch power.", boxX + 12, boxY + 58);
+    ctx.fillText("3. Release to launch into the gravity fields.", boxX + 12, boxY + 76);
+    ctx.fillText("4. Curve around planets to hit the beacon & avoid rocks!", boxX + 12, boxY + 94);
+    ctx.restore();
+  }
 }
 
 function gameLoop(timestamp) {
