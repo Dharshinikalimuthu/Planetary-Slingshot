@@ -22,14 +22,29 @@
 
     <!-- Title Screen -->
     <div id="screen-title" class="overlay">
+      <div class="arcade-badge">ARCADE EDITION</div>
       <h1>PLANETARY SLINGSHOT</h1>
-      <p class="subtitle">Use planetary gravity to reach the orbital beacons.</p>
+      <p class="subtitle">Master orbital gravity. Reach the beacons. Beat the clock.</p>
+
+      <div class="level-select">
+        <button class="level-card active" data-level="0">
+          <span class="level-num">LEVEL 01</span>
+          <span class="level-name">The Inner System</span>
+          <span class="level-meta">1 Beacon • 45s</span>
+        </button>
+        <button class="level-card" data-level="1">
+          <span class="level-num">LEVEL 02</span>
+          <span class="level-name">Binary Chaos</span>
+          <span class="level-meta">2 Beacons • 60s</span>
+        </button>
+      </div>
+
       <div class="instructions">
         <p><strong>Aim &amp; Launch:</strong> Click &amp; drag on the canvas to aim, release to launch.</p>
         <p><strong>Thrusters (Optional):</strong> Use <code>WASD</code> or <code>Arrow Keys</code> for small mid-flight adjustments.</p>
-        <p><strong>Goal:</strong> Reach all glowing beacons before the timer runs out. Avoid planets, asteroids, and hazards!</p>
+        <p><strong>Restart:</strong> Press <code>R</code> or click <strong>Restart</strong> anytime.</p>
       </div>
-      <button id="btn-start" class="primary-btn">Start Game</button>
+      <button id="btn-start" class="primary-btn">LAUNCH MISSION</button>
     </div>
 
     <!-- Level Complete Screen -->

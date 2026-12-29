@@ -21,11 +21,22 @@ const gameoverReason = document.getElementById("gameover-reason");
 const victoryStats = document.getElementById("victory-stats");
 
 // Buttons
-document.getElementById("btn-start").addEventListener("click", startGame);
+document.getElementById("btn-start").addEventListener("click", () => startGame(selectedLevelIndex));
 document.getElementById("btn-next-level").addEventListener("click", nextLevel);
 document.getElementById("btn-retry").addEventListener("click", () => loadLevel(currentLevelIndex));
-document.getElementById("btn-play-again").addEventListener("click", startGame);
+document.getElementById("btn-play-again").addEventListener("click", () => startGame(0));
 document.getElementById("btn-reset").addEventListener("click", () => loadLevel(currentLevelIndex));
+
+// Level Selection Cards
+let selectedLevelIndex = 0;
+const levelCards = document.querySelectorAll(".level-card");
+levelCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    levelCards.forEach((c) => c.classList.remove("active"));
+    card.classList.add("active");
+    selectedLevelIndex = parseInt(card.dataset.level, 10) || 0;
+  });
+});
 
 // Game State
 const STATE = {
@@ -129,10 +140,10 @@ function showScreen(screen) {
   if (screen) screen.classList.remove("hidden");
 }
 
-function startGame() {
+function startGame(startIndex = 0) {
   totalScore = 0;
-  currentLevelIndex = 0;
-  loadLevel(0);
+  currentLevelIndex = startIndex;
+  loadLevel(currentLevelIndex);
 }
 
 function nextLevel() {
