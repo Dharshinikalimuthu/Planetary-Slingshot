@@ -58,6 +58,7 @@ let lastTime = 0;
 let currentLevel = null;
 let ship = null;
 let trail = [];
+let particles = [];
 
 // Input state
 let isDragging = false;
@@ -163,6 +164,7 @@ function loadLevel(index) {
   timeRemaining = currentLevel.timeLimit;
   levelScore = 0;
   trail = [];
+  particles = [];
   isDragging = false;
 
   ship = {
@@ -283,6 +285,30 @@ function update(dt) {
     }
     if (thrusting) {
       ship.fuel = Math.max(0, ship.fuel - 28 * dt);
+      // Spawn thruster exhaust particles
+      const shipAngle = Math.atan2(ship.vy, ship.vx);
+      for (let i = 0; i < 2; i++) {
+        particles.push({
+          x: ship.x - Math.cos(shipAngle) * 12,
+          y: ship.y - Math.sin(shipAngle) * 12,
+          vx: -Math.cos(shipAngle) * (80 + Math.random() * 60) + (Math.random() - 0.5) * 40,
+          vy: -Math.sin(shipAngle) * (80 + Math.random() * 60) + (Math.random() - 0.5) * 40,
+          life: 0.35,
+          maxLife: 0.35,
+          size: Math.random() * 2.5 + 1.5
+        });
+      }
+    }
+  }
+
+  // Update particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) {
+      particles.splice(i, 1);
     }
   }
 
@@ -502,25 +528,86 @@ function draw(time) {
     ctx.stroke();
   }
 
+  // Draw exhaust particles
+  for (const pt of particles) {
+    const alpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = `rgba(251, 146, 60, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size * alpha, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Draw spacecraft
   ctx.save();
   ctx.translate(ship.x, ship.y);
-  const angle = ship.launched ? Math.atan2(ship.vy, ship.vx) : 0;
+  let angle = 0;
+  if (ship.launched) {
+    angle = Math.atan2(ship.vy, ship.vx);
+  } else if (isDragging) {
+    const dx = dragStart.x - dragCurrent.x;
+    const dy = dragStart.y - dragCurrent.y;
+    if (Math.hypot(dx, dy) > 5) {
+      angle = Math.atan2(dy, dx);
+    }
+  }
   ctx.rotate(angle);
 
-  ctx.fillStyle = "#f8fafc";
+  // Engine glow when launched
+  if (ship.launched) {
+    const flicker = 6 + Math.random() * 5;
+    const flameGrad = ctx.createLinearGradient(-10, 0, -10 - flicker, 0);
+    flameGrad.addColorStop(0, "#38bdf8");
+    flameGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = flameGrad;
+    ctx.beginPath();
+    ctx.moveTo(-9, -4);
+    ctx.lineTo(-10 - flicker, 0);
+    ctx.lineTo(-9, 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Swept wings
+  ctx.fillStyle = "#64748b";
   ctx.beginPath();
-  ctx.moveTo(12, 0);
-  ctx.lineTo(-8, -7);
-  ctx.lineTo(-5, 0);
-  ctx.lineTo(-8, 7);
+  ctx.moveTo(2, -3);
+  ctx.lineTo(-9, -11);
+  ctx.lineTo(-11, -7);
+  ctx.lineTo(-5, -2);
   ctx.closePath();
   ctx.fill();
 
+  ctx.beginPath();
+  ctx.moveTo(2, 3);
+  ctx.lineTo(-9, 11);
+  ctx.lineTo(-11, 7);
+  ctx.lineTo(-5, 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Main fuselage
+  ctx.fillStyle = "#f1f5f9";
+  ctx.beginPath();
+  ctx.moveTo(14, 0);
+  ctx.lineTo(4, -5);
+  ctx.lineTo(-9, -4);
+  ctx.lineTo(-9, 4);
+  ctx.lineTo(4, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cockpit canopy
   ctx.fillStyle = "#38bdf8";
   ctx.beginPath();
-  ctx.arc(2, 0, 3, 0, Math.PI * 2);
+  ctx.ellipse(4, 0, 4.5, 2.3, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Canopy highlight
+  ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+  ctx.beginPath();
+  ctx.ellipse(5, -0.7, 2, 0.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
 
