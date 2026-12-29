@@ -59,6 +59,7 @@ let currentLevel = null;
 let ship = null;
 let trail = [];
 let particles = [];
+let beaconEffects = [];
 
 // Input state
 let isDragging = false;
@@ -165,6 +166,7 @@ function loadLevel(index) {
   levelScore = 0;
   trail = [];
   particles = [];
+  beaconEffects = [];
   isDragging = false;
 
   ship = {
@@ -374,6 +376,33 @@ function update(dt) {
     if (!b.collected && Physics.circlesCollide(ship, b)) {
       b.collected = true;
       levelScore += 500;
+
+      // Spawn glowing activation shockwave & burst particles
+      beaconEffects.push({ x: b.x, y: b.y, radius: b.radius, maxRadius: 70, life: 0.5, maxLife: 0.5 });
+      for (let i = 0; i < 16; i++) {
+        const a = (Math.PI * 2 * i) / 16;
+        const spd = 70 + Math.random() * 60;
+        particles.push({
+          x: b.x,
+          y: b.y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0.45,
+          maxLife: 0.45,
+          size: 3,
+          color: "34, 211, 238"
+        });
+      }
+    }
+  }
+
+  // Update beacon activation effects
+  for (let i = beaconEffects.length - 1; i >= 0; i--) {
+    const ef = beaconEffects[i];
+    ef.life -= dt;
+    ef.radius += 110 * dt;
+    if (ef.life <= 0) {
+      beaconEffects.splice(i, 1);
     }
   }
 
@@ -475,16 +504,39 @@ function draw(time) {
   const pulse = Math.sin(time * 0.005) * 3;
   for (const b of currentLevel.beacons) {
     if (b.collected) continue;
-    ctx.strokeStyle = "rgba(34, 211, 238, 0.5)";
+
+    // Outer glow
+    const bGrad = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.radius + 14 + pulse);
+    bGrad.addColorStop(0, "rgba(34, 211, 238, 0.9)");
+    bGrad.addColorStop(0.5, "rgba(34, 211, 238, 0.3)");
+    bGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
+    ctx.fillStyle = bGrad;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius + 14 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pulsing ring
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.7)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.radius + 6 + pulse, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = "#22d3ee";
+    // Core
+    ctx.fillStyle = "#ecfeff";
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+    ctx.arc(b.x, b.y, b.radius * 0.65, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Draw beacon activation shockwaves
+  for (const ef of beaconEffects) {
+    const alpha = Math.max(0, ef.life / ef.maxLife);
+    ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   // Draw aiming trajectory preview
@@ -537,10 +589,11 @@ function draw(time) {
     ctx.stroke();
   }
 
-  // Draw exhaust particles
+  // Draw exhaust & activation particles
   for (const pt of particles) {
     const alpha = Math.max(0, pt.life / pt.maxLife);
-    ctx.fillStyle = `rgba(251, 146, 60, ${alpha})`;
+    const rgb = pt.color || "251, 146, 60";
+    ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, pt.size * alpha, 0, Math.PI * 2);
     ctx.fill();
