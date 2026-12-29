@@ -30,11 +30,11 @@ const LEVELS = [
       { x: 830, y: 140, radius: 16, collected: false }
     ],
     obstacles: [
-      // Static asteroid belt blocking direct line-of-sight
-      { x: 290, y: 390, radius: 18 },
-      { x: 325, y: 355, radius: 14 },
-      { x: 560, y: 160, radius: 20 },
-      { x: 590, y: 195, radius: 15 }
+      // Static asteroids, space debris, and meteor rocks blocking direct line-of-sight
+      { x: 290, y: 390, radius: 18, kind: "asteroid" },
+      { x: 325, y: 355, radius: 14, kind: "debris" },
+      { x: 560, y: 160, radius: 20, kind: "meteor" },
+      { x: 590, y: 195, radius: 15, kind: "asteroid" }
     ],
     hazards: [
       {
@@ -80,12 +80,12 @@ const LEVELS = [
       { x: 840, y: 460, radius: 16, collected: false }
     ],
     obstacles: [
-      // Static asteroid clusters
-      { x: 240, y: 270, radius: 18 },
-      { x: 260, y: 310, radius: 14 },
-      { x: 480, y: 300, radius: 22 },
-      { x: 740, y: 260, radius: 19 },
-      { x: 775, y: 290, radius: 14 }
+      // Static asteroid clusters, space debris, and meteor rocks
+      { x: 240, y: 270, radius: 18, kind: "asteroid" },
+      { x: 260, y: 310, radius: 14, kind: "debris" },
+      { x: 480, y: 300, radius: 22, kind: "meteor" },
+      { x: 740, y: 260, radius: 19, kind: "asteroid" },
+      { x: 775, y: 290, radius: 14, kind: "debris" }
     ],
     hazards: [
       {

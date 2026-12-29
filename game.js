@@ -350,7 +350,13 @@ function update(dt) {
   // Check static obstacle collisions
   for (const obs of currentLevel.obstacles) {
     if (Physics.circlesCollide(ship, obs)) {
-      triggerGameOver("Collided with an asteroid!");
+      const msg =
+        obs.kind === "debris"
+          ? "Struck space debris!"
+          : obs.kind === "meteor"
+          ? "Smashed into a meteor rock!"
+          : "Collided with an asteroid!";
+      triggerGameOver(msg);
       return;
     }
   }
@@ -468,15 +474,38 @@ function draw(time) {
     ctx.fill();
   }
 
-  // Draw static obstacles (asteroids)
+  // Draw static obstacles (asteroids, space debris, meteor rocks)
   for (const obs of currentLevel.obstacles) {
-    ctx.fillStyle = "#64748b";
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    if (obs.kind === "debris") {
+      // Metallic space debris
+      ctx.save();
+      ctx.translate(obs.x, obs.y);
+      ctx.rotate(0.6);
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-obs.radius * 0.8, -obs.radius * 0.5, obs.radius * 1.6, obs.radius);
+      ctx.strokeRect(-obs.radius * 0.8, -obs.radius * 0.5, obs.radius * 1.6, obs.radius);
+      ctx.restore();
+    } else if (obs.kind === "meteor") {
+      // Darkcratered meteor rock
+      ctx.fillStyle = "#78350f";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Asteroid
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   // Draw dynamic hazards
