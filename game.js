@@ -9,6 +9,7 @@ const hudLevel = document.getElementById("hud-level");
 const hudBeacons = document.getElementById("hud-beacons");
 const hudScore = document.getElementById("hud-score");
 const hudTimer = document.getElementById("hud-timer");
+const hudAttempts = document.getElementById("hud-attempts");
 const hudFuel = document.getElementById("hud-fuel");
 
 const screenTitle = document.getElementById("screen-title");
@@ -52,6 +53,7 @@ let currentLevelIndex = 0;
 let totalScore = 0;
 let levelScore = 0;
 let timeRemaining = 45;
+let launchAttempts = 0;
 let lastTime = 0;
 
 // Level entities (deep-cloned per level load)
@@ -132,6 +134,8 @@ window.addEventListener("pointerup", () => {
     ship.vx = vx;
     ship.vy = vy;
     ship.launched = true;
+    launchAttempts++;
+    updateHUD();
   }
 });
 
@@ -144,6 +148,7 @@ function showScreen(screen) {
 
 function startGame(startIndex = 0) {
   totalScore = 0;
+  launchAttempts = 0;
   currentLevelIndex = startIndex;
   loadLevel(currentLevelIndex);
 }
@@ -192,6 +197,7 @@ function updateHUD() {
   hudBeacons.textContent = `${collected}/${currentLevel.beacons.length}`;
   hudScore.textContent = totalScore + levelScore;
   hudTimer.textContent = Math.max(0, timeRemaining).toFixed(1);
+  hudAttempts.textContent = launchAttempts;
   hudFuel.textContent = Math.round(ship.fuel);
 }
 
