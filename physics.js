@@ -17,8 +17,8 @@ const Physics = {
       const distSq = dx * dx + dy * dy;
       const dist = Math.sqrt(distSq);
 
-      // Only apply gravity within the planet's gravity well (or globally with softening)
-      if (dist > 1) {
+      // Apply gravitational acceleration when inside the planet's gravity field
+      if (dist > 1 && dist <= planet.gravityRadius) {
         const forceMag = (this.G * planet.mass) / (distSq + this.SOFTENING * this.SOFTENING);
         ax += (dx / dist) * forceMag;
         ay += (dy / dist) * forceMag;
