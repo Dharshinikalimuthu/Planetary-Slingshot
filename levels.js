@@ -36,19 +36,7 @@ const LEVELS = [
       { x: 560, y: 160, radius: 20, kind: "meteor" },
       { x: 590, y: 195, radius: 15, kind: "asteroid" }
     ],
-    hazards: [
-      {
-        type: "orbitingMoon",
-        centerX: 420,
-        centerY: 310,
-        orbitRadius: 95,
-        angle: 0,
-        speed: 1.4,
-        radius: 11,
-        x: 515,
-        y: 310
-      }
-    ]
+    hazards: []
   },
   {
     id: 2,
