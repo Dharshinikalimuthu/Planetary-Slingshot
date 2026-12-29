@@ -97,6 +97,17 @@ const LEVELS = [
         minY: 100,
         maxY: 500,
         radius: 15
+      },
+      {
+        type: "orbitingMoon",
+        centerX: 600,
+        centerY: 400,
+        orbitRadius: 95,
+        angle: 0,
+        speed: 1.8,
+        radius: 12,
+        x: 695,
+        y: 400
       }
     ]
   }
